@@ -1,0 +1,4 @@
+:root { --sans: 'Trebuchet MS', sans-serif; --heading: Georgia, serif; --mono: 'Courier New', monospace; font: 16px/1.45 var(--sans); color: #5c6c66; background: #f4f1e9; font-synthesis: none; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input { font: inherit; }
