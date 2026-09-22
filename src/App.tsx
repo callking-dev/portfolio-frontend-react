@@ -101,7 +101,9 @@ function getTabDetails(code: string, tab: string) {
     },
   }
   const fallback = { title: `${tab} del módulo ${code}`, description: 'Información simulada para analizar el documento y sus integraciones.', items: ['Datos disponibles para consulta', 'Estado del documento', 'Responsable del proceso', 'Siguiente validación'] }
-  return details[code]?.[tab] ?? fallback
+  const tabDetails = details[code]?.[tab] ?? fallback
+  const guidanceLabels = ['IDENTIFICAR', 'VALIDAR', 'IMPACTO', 'SIGUIENTE']
+  return { ...tabDetails, items: tabDetails.items.map((item, index) => `${guidanceLabels[index] ?? 'REVISAR'} · ${item}`) }
 }
 
 const modules: ModuleView[] = [
