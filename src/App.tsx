@@ -22,6 +22,15 @@ type LessonStep = {
   result: string
 }
 
+type StageInterface = {
+  transaction: string
+  title: string
+  description: string
+  fields: [string, string][]
+  action: string
+  result: string
+}
+
 type Scenario = {
   id: number
   title: string
@@ -40,6 +49,34 @@ const screenByModule: Record<string, { transaction: string; pageTitle: string; s
   EWM: { transaction: '/SCWM/MON', pageTitle: 'Monitor de almacén', subtitle: 'Almacén R001 · Flujo de recepción PA-2408', fields: [['Almacén', 'R001 · Materias primas'], ['Tipo de stock', 'Calidad'], ['Ubicación origen', 'RECEIVING'], ['Ubicación destino', 'MP-A-03-02'], ['Lote', 'PA-2408-09'], ['Cantidad', '250 KG']], tabs: ['Resumen', 'Tareas de almacén', 'Stock', 'Unidades de manipulación'], flow: ['Entrega entrante recibida', 'Unidad de manipulación creada', 'Tarea de ubicación', 'Ubicación confirmada', 'Stock en calidad', 'Lote liberado por QM', 'Orden de picking', 'Picking confirmado', 'Salida de mercancías', 'Inventario actualizado'] },
   SD: { transaction: 'VA03', pageTitle: 'Visualizar pedido de cliente', subtitle: 'Pedido 2000345 · Distribuidora Farmacias Chile', fields: [['Cliente', '100045 · Distribuidora FC'], ['Área de ventas', 'CL01 · Farmacéutica'], ['Material', 'PT-100 · Comprimidos 500 mg'], ['Cantidad', '1.200 UN'], ['Fecha entrega', '08.10.2026'], ['Condición entrega', 'Estándar · Z1']], tabs: ['Resumen', 'Posiciones', 'Embalaje', 'Condiciones', 'Flujo de documentos'], flow: ['Pedido creado', 'Datos de cliente validados', 'Disponibilidad ATP', 'Fecha confirmada', 'Entrega creada', 'Picking en EWM', 'Salida de mercancías', 'Factura emitida', 'Documento FI', 'Cobro y cierre'] },
   'FI/CO': { transaction: 'FB03', pageTitle: 'Visualizar documento contable', subtitle: 'Documento 1900004567 · Sociedad CL01 · Ejercicio 2026', fields: [['Sociedad', 'CL01 · Saval Chile'], ['Fecha documento', '22.09.2026'], ['Clase documento', 'RE · Factura proveedor'], ['Moneda', 'CLP'], ['Referencia', '45000041 · OC'], ['Centro de costo', 'CC-410 · Operaciones']], tabs: ['Resumen', 'Posiciones', 'Impuestos', 'Moneda local', 'Entorno'], flow: ['Documento logístico', 'Factura recibida', 'Verificación de factura', 'Asiento FI generado', 'Partida abierta de proveedor', 'Pago ejecutado', 'Costos imputados a CO', 'Conciliación MM-FI', 'Cierre contable'] },
+}
+
+const stageTransactions: Record<string, string[]> = {
+  MM: ['ME51N', 'MM03', 'ME54N', 'ME21N', 'ME22N', 'MIGO', 'QA32', 'MIRO', 'FB03', 'F110'],
+  QM: ['MIGO', 'QA03', 'MMBE', 'QP01', 'QE51N', 'QE01', 'QA11', 'MIGO', 'IQ03'],
+  PP: ['MD04', 'MD01', 'MD12', 'CO01', 'CS03', 'CO02', 'MIGO', 'CO11N', 'MIGO', 'KKS2'],
+  EWM: ['/SCWM/PRDI', '/SCWM/PRDI', '/SCWM/MON', '/SCWM/MON', 'QA11', '/SCWM/MON', '/SCWM/PRDO', '/SCWM/TO_CONF', 'VL02N', '/SCWM/MON'],
+  SD: ['VA01', 'XD03', 'CO09', 'VA02', 'VL01N', '/SCWM/MON', 'VL02N', 'VF01', 'FB03', 'FBL5N'],
+  'FI/CO': ['MIGO', 'MIRO', 'MRBR', 'FB03', 'FBL1N', 'F110', 'KO03', 'F.13', 'F.16'],
+}
+
+function getStageInterface(code: string, index: number, label: string): StageInterface {
+  const moduleFields: Record<string, [string, string][]> = {
+    MM: [['Documento', index < 3 ? 'SOLPED 100045' : 'OC 45000041'], ['Material', 'PA-2408 · Principio activo'], ['Centro', 'R001 · Planta Renca'], ['Estado', index === 2 ? 'Pendiente de aprobación' : 'En proceso']],
+    QM: [['Lote', 'PA-2408-09'], ['Material', 'PA-2408 · Principio activo'], ['Centro', 'R001 · Planta Renca'], ['Estado', index > 6 ? 'Liberado' : 'En inspección']],
+    PP: [['Orden', '1000789'], ['Material', 'PT-100 · Comprimidos 500 mg'], ['Centro', 'R001 · Planta Renca'], ['Estado', index > 8 ? 'Terminada' : 'En ejecución']],
+    EWM: [['Almacén', 'R001 · Materias primas'], ['Lote', 'PA-2408-09'], ['Ubicación', index > 5 ? 'MP-A-03-02' : 'RECEIVING'], ['Estado', index > 8 ? 'Confirmado' : 'Pendiente']],
+    SD: [['Pedido', '2000345'], ['Cliente', '100045 · Distribuidora FC'], ['Material', 'PT-100 · Comprimidos 500 mg'], ['Estado', index > 8 ? 'Cerrado' : 'En proceso']],
+    'FI/CO': [['Documento', '1900004567'], ['Sociedad', 'CL01 · Saval Chile'], ['Referencia', '45000041 · OC'], ['Estado', index > 7 ? 'Conciliado' : 'Pendiente']],
+  }
+  return {
+    transaction: stageTransactions[code]?.[index] ?? 'S4HANA',
+    title: label,
+    description: `Pantalla simulada para ejecutar y comprobar la etapa “${label}”.`,
+    fields: moduleFields[code] ?? [['Módulo', code], ['Etapa', label], ['Documento', 'Simulado'], ['Estado', 'En proceso']],
+    action: index === 0 ? 'Abrir el documento origen y verificar los datos maestros antes de continuar.' : 'Revisar los campos, ejecutar la acción disponible y comprobar el documento generado.',
+    result: index === 0 ? 'Documento identificado y listo para la siguiente validación.' : `La etapa “${label}” queda registrada y alimenta la siguiente etapa del flujo.`,
+  }
 }
 
 function getTabDetails(code: string, tab: string) {
@@ -279,7 +316,10 @@ function App() {
 type ModuleWorkspaceProps = { view: ModuleView; scenario: Scenario | null; objects: string[]; search: string; onSearch: (value: string) => void; onNext: () => void; onAdvance: () => void }
 
 function ModuleWorkspace({ view, scenario, objects, search, onSearch, onNext, onAdvance }: ModuleWorkspaceProps) {
-  const steps = lessonSteps[view.code]
+  const steps = [...lessonSteps[view.code], ...screenByModule[view.code].flow.slice(lessonSteps[view.code].length).map((label, index) => {
+    const stage = getStageInterface(view.code, index + lessonSteps[view.code].length, label)
+    return { title: label, action: stage.action, check: `Verifica ${stage.fields.map(([field]) => field.toLowerCase()).join(', ')} antes de continuar.`, result: stage.result }
+  })]
   const screen = screenByModule[view.code]
   const [activeStep, setActiveStep] = useState(0)
   const [activeTab, setActiveTab] = useState(screen.tabs[0])
