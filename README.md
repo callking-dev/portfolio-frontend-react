@@ -1,32 +1,44 @@
-# React + TypeScript + Vite
+# Laboratorio SAP con React
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Frontend educativo construido con React, TypeScript y Vite. Incluye un laboratorio de procesos SAP con datos simulados para practicar el trabajo de un analista en un laboratorio farmacéutico.
 
-Currently, two official plugins are available:
+## Qué incluye
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Cockpit del flujo `Planificación → Compras → Calidad → Bodega → Producción → Ventas → Finanzas`.
+- Vistas simuladas de MM, QM, PP, EWM, SD y FI/CO.
+- Pantallas de alto nivel con transacción, cabecera, campos, pestañas, estados y flujo documental.
+- Diez escenarios prácticos para analizar requerimientos e incidentes.
+- Búsqueda simulada con resultados encontrados y estado sin resultados.
+- Glosario de SOLPED, orden de compra, entrada de mercancías, lote, BOM, stock de calidad y otros conceptos.
+- Diseño responsive con Bootstrap 5 y Bootstrap Icons cargados desde CDN.
 
-## React Compiler
+## Requisitos
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Node.js instalado y disponible en el `PATH`.
+- npm, incluido normalmente con Node.js.
+- Conexión a internet para cargar Bootstrap, Bootstrap Icons y las fuentes desde CDN.
 
-## Expanding the Oxlint configuration
+## Ejecutar localmente
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```powershell
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+La aplicación quedará disponible en <http://127.0.0.1:5173/>.
+
+## Validar el proyecto
+
+```powershell
+npm run lint
+npm run build
+```
+
+## Estructura principal
+
+- `src/App.tsx`: navegación, escenarios, pantallas SAP simuladas y datos educativos.
+- `src/App.css`: diseño del laboratorio y las vistas de alto nivel.
+- `src/index.css`: variables tipográficas y estilos globales.
+- `index.html`: idioma, título y recursos CDN.
+
+La interfaz es didáctica y no representa una conexión real con SAP ni reemplaza la configuración de un sistema productivo.
