@@ -316,9 +316,12 @@ function App() {
 type ModuleWorkspaceProps = { view: ModuleView; scenario: Scenario | null; objects: string[]; search: string; onSearch: (value: string) => void; onNext: () => void; onAdvance: () => void }
 
 function ModuleWorkspace({ view, scenario, objects, search, onSearch, onNext, onAdvance }: ModuleWorkspaceProps) {
-  const steps = [...lessonSteps[view.code], ...screenByModule[view.code].flow.slice(lessonSteps[view.code].length).map((label, index) => {
+  const steps = [...lessonSteps[view.code].map((step, index) => {
+    const stage = getStageInterface(view.code, index, screenByModule[view.code].flow[index])
+    return { ...step, action: `${stage.transaction} · ${step.action} Campos: ${stage.fields.map(([field, value]) => `${field}: ${value}`).join(' · ')}` }
+  }), ...screenByModule[view.code].flow.slice(lessonSteps[view.code].length).map((label, index) => {
     const stage = getStageInterface(view.code, index + lessonSteps[view.code].length, label)
-    return { title: label, action: stage.action, check: `Verifica ${stage.fields.map(([field]) => field.toLowerCase()).join(', ')} antes de continuar.`, result: stage.result }
+    return { title: label, action: `${stage.transaction} · ${stage.action} Campos: ${stage.fields.map(([field, value]) => `${field}: ${value}`).join(' · ')}`, check: `Verifica ${stage.fields.map(([field]) => field.toLowerCase()).join(', ')} antes de continuar.`, result: stage.result }
   })]
   const screen = screenByModule[view.code]
   const [activeStep, setActiveStep] = useState(0)
